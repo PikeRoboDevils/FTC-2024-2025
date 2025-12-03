@@ -1,0 +1,2174 @@
+<xml xmlns="https://developers.google.com/blockly/xml">
+<variables>
+<variable id="+CP[0*{1J`c;3HTvP%W{">leftFrontPower</variable>
+<variable id="G@xDyis*yjM/kl=1YX{9">ARM_TICKS_PER_DEGREE</variable>
+<variable id="[.pAw0rC;@QmWxE_o*05">runtime</variable>
+<variable id="%=G;ExcF`IeP)U5Tqt$A">leftBackPower</variable>
+<variable id="P:XwW3E6}H_!OjE.l{6x">rightFrontPower</variable>
+<variable id="=qeXk%@zloDrPGATBm(Z">ARM_COLLAPSED_INTO_ROBOT</variable>
+<variable id="]a=q2O(hYa7{h#/A$!IC">rightBackPower</variable>
+<variable id="`c@kTd3-OtZ)ib[*;IU9">ARM_COLLECT</variable>
+<variable id="o0UtX1,Gc[**Gv:2Mfy_">INTAKE_OFF</variable>
+<variable id="c-v*btLYSQe;e+ujF5tF">ARM_CLEAR_BARRIER</variable>
+<variable id="`7goWvv~{dv)/-o^GLah">WRIST_FOLDED_IN</variable>
+<variable id="JJ,sP!P6yKxQ3Mq6j`[3">ARM_SCORE_SPECIMEN</variable>
+<variable id="6%=fN50f)y7j1+H/0t[Z">ARM_SCORE_SAMPLE_IN_LOW</variable>
+<variable id=":m#2DoXo%l!1#eLD@+@w">ARM_ATTACH_HANGING_HOOK</variable>
+<variable id="2Ei$yoqjIEVbf8,v90hs">ARM_WINCH_ROBOT</variable>
+<variable id="64pbAf)dU|RJ-(`!~Kgz">INTAKE_COLLECT</variable>
+<variable id="yxc+qyP]*=X7N[C$L+w4">INTAKE_DEPOSIT</variable>
+<variable id="s;BPq/w(Pr@i%1s;dCO/">armPositionFudgeFactor</variable>
+<variable id="=X1gu3d?G1bW7T|SjRvM">FUDGE_FACTOR</variable>
+<variable id="JH)|.L^E7`9z`iwY/I*u">WRIST_FOLDED_OUT</variable>
+<variable id="1ND|7^cFYBU@T{#7KSPy">armPosition</variable>
+<variable id="+2Qv8oDa_v90|LL;eD!k">axial</variable>
+<variable id="bbz%Ci44gd/O)rKAh7BE">lateral</variable>
+<variable id="k?zh^k_Orxi[sNPs.)Vz">yaw</variable>
+<variable id="IxRiC(G0*rhsrF1IbZ:m">max</variable>
+</variables>
+<block type="procedures_defnoreturn" id="=Od|2/8I+.R)vD9YWi*," x="965" y="-33">
+<field name="NAME">SetDefaultPositions</field>
+<comment pinned="true" h="72" w="311">This function defines the arm target positions, wrist target positions, and intake speeds.
+
+20250219 pulled from the original gobilda tank drive block code.</comment>
+<data>{"commentPositionLeft":-140,"commentPositionTop":-138}</data>
+<statement name="STACK">
+<block type="variables_set" id="yu;L{Z5uLU@9iNv25g(v">
+<field name="VAR" id="G@xDyis*yjM/kl=1YX{9">ARM_TICKS_PER_DEGREE</field>
+<comment pinned="false" h="210" w="647">This constant is the number of encoder ticks for each degree of rotation of the arm.
+    To find this, we first need to consider the total gear reduction powering our arm.
+    First, we have an external 20t:100t (5:1) reduction created by two spur gears.
+    But we also have an internal gear reduction in our motor.
+    The motor we use for this arm is a 117RPM Yellow Jacket. Which has an internal gear
+    reduction of ~50.9:1. (more precisely it is 250047/4913:1)
+    We can multiply these two ratios together to get our final reduction of ~254.47:1.
+    The motor's encoder counts 28 times per rotation. So in total you should see about 7125.16
+    counts per rotation of the arm. We divide that by 360 to get the counts per degree.</comment>
+<data>{"commentPositionLeft":-749,"commentPositionTop":-153}</data>
+<value name="VALUE">
+<block type="math_number" id="I~lp:.jqkpQ4qZjXDfX}">
+<field name="NUM">19.7924893140647</field>
+</block>
+</value>
+<next>
+<block type="comment" id="@xC!1c?:TX_+)m]-}#T)">
+<field name="COMMENT">Define Arm Setpoints in Degrees, multiplied by ARM_TICKS_PER_DEGREE</field>
+<next>
+<block type="variables_set" id="1hA(P?1c.X1m?1_-m;np">
+<field name="VAR" id="=qeXk%@zloDrPGATBm(Z">ARM_COLLAPSED_INTO_ROBOT</field>
+<comment pinned="false" h="253" w="643">These constants hold the position that the arm is commanded to run to.
+    These are relative to where the arm was located when you start the OpMode. So make sure the
+    arm is reset to collapsed inside the robot before you start the program.
+
+    In these variables you'll see a number in degrees, multiplied by the ticks per degree of the arm.
+    This results in the number of encoder ticks the arm needs to move in order to achieve the ideal
+    set position of the arm. For example, the ARM_SCORE_SAMPLE_IN_LOW is set to
+    160 * ARM_TICKS_PER_DEGREE. This asks the arm to move 160° from the starting position.
+    If you'd like it to move further, increase that number. If you'd like it to not move
+    as far from the starting position, decrease it.</comment>
+<data>{"commentPositionLeft":-730,"commentPositionTop":-140}</data>
+<value name="VALUE">
+<block type="math_number" id="Kg5`Iou09w0jzxL^VvU0">
+<field name="NUM">0</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="K]i{g!)+bk0bY]E.{eZw">
+<field name="VAR" id="`c@kTd3-OtZ)ib[*;IU9">ARM_COLLECT</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="x=RNJ~HUpjas)$tHt2TU">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="`!ctq1r/E+k;YJ0nN/td">
+<field name="NUM">250</field>
+</shadow>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="5]aH5a[#Gza*HH^J?*jm">
+<field name="VAR" id="G@xDyis*yjM/kl=1YX{9">ARM_TICKS_PER_DEGREE</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="Vk`je*Q^1-GVZ)a6RWPX">
+<field name="VAR" id="c-v*btLYSQe;e+ujF5tF">ARM_CLEAR_BARRIER</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="ppg:S,gc-GNwbRbDOZcz">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="#1;Z]b!IDf=+z4(p9WQt">
+<field name="NUM">230</field>
+</shadow>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="agtR]}H6I#^aZU~OM6^x">
+<field name="VAR" id="G@xDyis*yjM/kl=1YX{9">ARM_TICKS_PER_DEGREE</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="@-ymw:R3FieFJ$F`ts7f">
+<field name="VAR" id="JJ,sP!P6yKxQ3Mq6j`[3">ARM_SCORE_SPECIMEN</field>
+<value name="VALUE">
+<block type="math_arithmetic" id=")ny9VwM(N=?MotS!Zd(h">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="=!`}NaCuhfvgzyn2|Fw!">
+<field name="NUM">160</field>
+</shadow>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="g.NNvue[;c.4|$rH:JPH">
+<field name="VAR" id="G@xDyis*yjM/kl=1YX{9">ARM_TICKS_PER_DEGREE</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="*OMZ5tj*JBi-gv7s;.:J">
+<field name="VAR" id="6%=fN50f)y7j1+H/0t[Z">ARM_SCORE_SAMPLE_IN_LOW</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="1EtMa}j,i)rr`4O]qd1=">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="61DLPp?g)E`T6*{gCjP*">
+<field name="NUM">160</field>
+</shadow>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="E[~jIbLS9pT}1KL~{3CG">
+<field name="VAR" id="G@xDyis*yjM/kl=1YX{9">ARM_TICKS_PER_DEGREE</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="3@.L!E`jqqu$8n%/BBt_">
+<field name="VAR" id=":m#2DoXo%l!1#eLD@+@w">ARM_ATTACH_HANGING_HOOK</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="V]2^+Uncd#dcfstu!P+S">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="[7_8*5i!8r]UJ}v):MxO">
+<field name="NUM">120</field>
+</shadow>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="pxctFv$^l^_~:kzf8sgM">
+<field name="VAR" id="G@xDyis*yjM/kl=1YX{9">ARM_TICKS_PER_DEGREE</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="[~W$_1`[59B[-vp9(nh}">
+<field name="VAR" id="2Ei$yoqjIEVbf8,v90hs">ARM_WINCH_ROBOT</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="{mR?6J*@5lD(5vja)/?6">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="kgu(mF|QfQ)LdWCtG}$f">
+<field name="NUM">15</field>
+</shadow>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="Y:%Cep`cX[mMuCC=N{0A">
+<field name="VAR" id="G@xDyis*yjM/kl=1YX{9">ARM_TICKS_PER_DEGREE</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="comment" id="su~Qai(^Pl.O=Y#;6Oto">
+<field name="COMMENT">Variables to store the speed the intake servo should be set at to intake, and deposit game elements. </field>
+<next>
+<block type="variables_set" id="91N@pIUcJdXRv~2EY5Lw">
+<field name="VAR" id="64pbAf)dU|RJ-(`!~Kgz">INTAKE_COLLECT</field>
+<value name="VALUE">
+<block type="math_number" id="Fn=SBjt.8GSs=!!Gr0MA">
+<field name="NUM">-1</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="}NE3UEqGN/-+ioO?b#Co">
+<field name="VAR" id="o0UtX1,Gc[**Gv:2Mfy_">INTAKE_OFF</field>
+<value name="VALUE">
+<block type="math_number" id="{Z2VV3~rX;$O+]RuXcjB">
+<field name="NUM">0</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="Mavu0B=TI%wM@1{wrCql">
+<field name="VAR" id="yxc+qyP]*=X7N[C$L+w4">INTAKE_DEPOSIT</field>
+<value name="VALUE">
+<block type="math_number" id="nLMi[.*coO$k7Q-jd3o?">
+<field name="NUM">0.5</field>
+</block>
+</value>
+<next>
+<block type="comment" id="Iw_hr[g@*lt{iJtLarP$">
+<field name="COMMENT">Variables to store the positions that the wrist should be set to when folding in, or folding out.</field>
+<next>
+<block type="variables_set" id="=^U6s6{{/~b+/VV)yg;0">
+<field name="VAR" id="`7goWvv~{dv)/-o^GLah">WRIST_FOLDED_IN</field>
+<value name="VALUE">
+<block type="math_number" id="Ia$)(!n%`/K7O0ol.9/U">
+<field name="NUM">0.8333</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="Yxir-lr*W9gD-+YjcmpI">
+<field name="VAR" id="JH)|.L^E7`9z`iwY/I*u">WRIST_FOLDED_OUT</field>
+<value name="VALUE">
+<block type="math_number" id="@nqO.v:#@tz),?qV;usi">
+<field name="NUM">0.5</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="tP:9AOF98T4pQx8IcxCh">
+<field name="VAR" id="JH)|.L^E7`9z`iwY/I*u">WRIST_FOLDED_OUT</field>
+<value name="VALUE">
+<block type="math_number" id="A`v{1;.u_q~jeb4ok#%q">
+<field name="NUM">0.5</field>
+</block>
+</value>
+<next>
+<block type="comment" id="c*EjX0,XL;z$W]$;*C$G">
+<field name="COMMENT">A number in degrees that the triggers can adjust the arm position by</field>
+<next>
+<block type="variables_set" id="`]`G%{qycB]L{3;B$D|P">
+<field name="VAR" id="=X1gu3d?G1bW7T|SjRvM">FUDGE_FACTOR</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="lPu-8s,+H-~d+!MA:9Z$">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="/lmihg5qGGUp*M+83Nk*">
+<field name="NUM">15</field>
+</shadow>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="TQDT^V(.^O,,V[9KmPZg">
+<field name="VAR" id="G@xDyis*yjM/kl=1YX{9">ARM_TICKS_PER_DEGREE</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="comment" id="A:#8{=~6!ad3w}CR08K#">
+<field name="COMMENT">Variables that are used to set the arm to a specific position</field>
+<next>
+<block type="variables_set" id="vjU|vZ/Ud0fDf{)qf3G=">
+<field name="VAR" id="1ND|7^cFYBU@T{#7KSPy">armPosition</field>
+<value name="VALUE">
+<block type="math_number" id="Yy%26Sh$K(()WmsuBeKO">
+<field name="NUM">0</field>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="OpN8!1beqW{8Bw6M/?m+" deletable="false" x="25" y="379">
+<field name="NAME">runOpMode</field>
+<comment pinned="false" h="360" w="701">This OpMode illustrates driving a 4-motor Omni-Directional (or Holonomic) robot.
+This code will work with either a Mecanum-Drive or an X-Drive train.
+Note that a Mecanum drive must display an X roller-pattern when viewed from above.
+
+Also note that it is critical to set the correct rotation direction for each motor.  See details below.
+
+Holonomic drives provide the ability for the robot to move in three axes (directions) simultaneously.
+Each motion axis is controlled by one Joystick axis.
+
+1) Axial -- Driving forward and backward -- Left-joystick Forward/Backward
+2) Lateral -- Strafing right and left -- Left-joystick Right and Left
+3) Yaw -- Rotating Clockwise and counter clockwise -- Right-joystick Right and Left
+
+This code is written assuming that the right-side motors need to be reversed for the robot to drive forward.
+When you first test your robot, if it moves backward when you push the left stick forward, then you must flip
+the direction of all 4 motors (see code below).</comment>
+<data>{"commentPositionLeft":-21,"commentPositionTop":-379}</data>
+<statement name="STACK">
+<block type="procedures_callnoreturn" id="+B*;_=eil6$Alg,f@eB*">
+<mutation name="SetMotorSettings"/>
+<comment pinned="false" h="76" w="196">A function to set the default settings for the drive and arm motors. GoBilda original code</comment>
+<data>{"commentPositionLeft":-303,"commentPositionTop":1}</data>
+<next>
+<block type="variables_set" id="KMq1Y7dl9q#:k{9#`#V/">
+<field name="VAR" id="[.pAw0rC;@QmWxE_o*05">runtime</field>
+<value name="VALUE">
+<block type="elapsedTime2_create" id="sZzX2b(07D4;vJN,Im~4"/>
+</value>
+<next>
+<block type="comment" id="wm/fUE^4|rEhGSB})gN+">
+<field name="COMMENT">&lt;--- Click blue icon to see important note re. testing motor directions.</field>
+<comment pinned="false" h="331" w="755">########################################################################################
+!!!            IMPORTANT Drive Information. Test your motor directions.            !!!!!
+########################################################################################
+
+Most robots need the motors on one side to be reversed to drive forward.
+The motor reversals shown here are for a "direct drive" robot (the wheels turn the same direction as the motor shaft).
+
+If your robot has additional gear reductions or uses a right-angled drive, it's important to ensure
+that your motors are turning in the correct direction.  So, start out with the reversals here, BUT
+when you first test your robot, push the left joystick forward and observe the direction the wheels turn.
+
+Reverse the direction (flip FORWARD &lt;-&gt; REVERSE ) of any wheel that runs backward.
+Keep testing until ALL the wheels move the robot forward when you push the left joystick forward.</comment>
+<data>{"commentPositionLeft":217,"commentPositionTop":-259}</data>
+<next>
+<block type="dcMotor_setProperty_Direction" id="eq?6z=8[X(p{)!kj=ljm">
+<field name="IDENTIFIER">left_front_driveAsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"left_front_drive"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="fA5KX5L@6hypglpOh=^Z">
+<field name="DIRECTION">REVERSE</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Direction" id="gOic0grHo]9$s{C+aCU7">
+<field name="IDENTIFIER">left_back_driveAsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"left_back_drive"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id=":EJJkhX`?DuRjn=0J3a.">
+<field name="DIRECTION">REVERSE</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Direction" id="moG^)wr%:b#e+;}l8q.M">
+<field name="IDENTIFIER">right_front_driveAsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"right_front_drive"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="1ieRtIu(?KJY-W#5)em,">
+<field name="DIRECTION">FORWARD</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Direction" id="=c`?5^m?HdXPMYXus?ns">
+<field name="IDENTIFIER">right_back_driveAsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"right_back_drive"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="fU~42G2~0]CW`~Dm=43/">
+<field name="DIRECTION">FORWARD</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Direction" id="9.`xUFR=iT6fla)1NbAL">
+<field name="IDENTIFIER">armMotorAsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"armMotor"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="Yxy7d(`KOSv{n:GFTtO6">
+<field name="DIRECTION">FORWARD</field>
+</shadow>
+</value>
+<next>
+<block type="comment" id="yZ;(w:4Zz-]iv%sbRp5Y">
+<field name="COMMENT">Wait for the game to start (driver presses START)</field>
+<next>
+<block type="telemetry_addTextData_All" id="a.kwb6Bf4W0Ml6L?wVrO">
+<value name="KEY">
+<shadow type="text" id="$pcuLH_2p@qilBTN:cj*">
+<field name="TEXT">Status</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text" id="sIdp9F^/XakOw5H#gHwH">
+<field name="TEXT">Initialized</field>
+</shadow>
+</value>
+<next>
+<block type="telemetry_update" id="aX[SbT8Otnw52)GNh_.@">
+<next>
+<block type="linearOpMode_waitForStart" id=":K8^U;yjvZn8aWa~t|#1">
+<next>
+<block type="elapsedTime2_reset" id="Q9]V70g,8dyNGh~`|Tu1">
+<value name="ELAPSED_TIME">
+<block type="variables_get" id="S,t[%a..*HWEueJcIz:9">
+<field name="VAR" id="[.pAw0rC;@QmWxE_o*05">runtime</field>
+</block>
+</value>
+<next>
+<block type="comment" id="!@3d,RrH.g;UWr@grE7;">
+<field name="COMMENT">Run until the end of the match (driver presses STOP)</field>
+<next>
+<block type="controls_whileUntil" id=";?u-rJ#FN3IEUo%rzP0!">
+<field name="MODE">WHILE</field>
+<value name="BOOL">
+<block type="linearOpMode_opModeIsActive" id="-(|WoGbw`fofYl;9=5+0"/>
+</value>
+<statement name="DO">
+<block type="comment" id="RlywCd8Exlr%x^L$Q*1U">
+<field name="COMMENT">Send calculated power to wheels.</field>
+<next>
+<block type="dcMotor_setDualProperty" id="?fu!mk[evxtjh1mAGC7J">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">left_front_driveAsDcMotor</field>
+<field name="IDENTIFIER2">right_front_driveAsDcMotor</field>
+<data>{"IDENTIFIER1":"left_front_drive","IDENTIFIER2":"right_front_drive"}</data>
+<value name="VALUE1">
+<shadow type="math_number" id="xm^!xz;E%A,_X6P[I?kY">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="u{~mI1NzqS=6OOR]gy4]">
+<field name="VAR" id="+CP[0*{1J`c;3HTvP%W{">leftFrontPower</field>
+</block>
+</value>
+<value name="VALUE2">
+<shadow type="math_number" id="uY}|nHkeXKe^U}8i.{%1">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="y,,33}Lj6PYB6;/T;aV(">
+<field name="VAR" id="P:XwW3E6}H_!OjE.l{6x">rightFrontPower</field>
+</block>
+</value>
+<next>
+<block type="dcMotor_setDualProperty" id="LD`9.|KA`bUzLTq%g5#p">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">left_back_driveAsDcMotor</field>
+<field name="IDENTIFIER2">right_back_driveAsDcMotor</field>
+<data>{"IDENTIFIER1":"left_back_drive","IDENTIFIER2":"right_back_drive"}</data>
+<value name="VALUE1">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="(~P]l7zJ*%`A9(*](rXz">
+<field name="VAR" id="%=G;ExcF`IeP)U5Tqt$A">leftBackPower</field>
+</block>
+</value>
+<value name="VALUE2">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="]l?Iv5ZMG,=M50WqzqgU">
+<field name="VAR" id="]a=q2O(hYa7{h#/A$!IC">rightBackPower</field>
+</block>
+</value>
+<next>
+<block type="comment" id="6yX+w@y2!irAxD7~YnFK">
+<field name="COMMENT">Show the elapsed game time and wheel power.</field>
+<next>
+<block type="telemetry_addTextData_All" id="eg4HGb/N(C3yB(T)R:yK">
+<value name="KEY">
+<shadow type="text" id="IMA__.nK8mu^Yb|epi-v">
+<field name="TEXT">Status</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text" id="OWYhEsjJqk%JQ{kOs;6*">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="})TH[xhz@3I@c1f(83ax">
+<mutation items="2"/>
+<value name="ADD0">
+<block type="text" id="wE!UYoCJf;uu(8khUXpy">
+<field name="TEXT">Run Time: </field>
+</block>
+</value>
+<value name="ADD1">
+<block type="variables_get" id="K^fE7^rYC#SKH}^:[u1*">
+<field name="VAR" id="[.pAw0rC;@QmWxE_o*05">runtime</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="BV3q/Zx?Hf7_aK,EGk3;">
+<value name="KEY">
+<shadow type="text" id="X1Ibb}#A44Tzo}5T7/:u">
+<field name="TEXT">Front left/Right</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text" id="1k^!GWl|kvfDMc)M_ejx">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="REY)gu*!oB{z,Cf-z[(#">
+<mutation items="3"/>
+<value name="ADD0">
+<block type="misc_formatNumber_withWidth" id="sN/ld(XV-4(4#BP8a[Q,">
+<value name="NUMBER">
+<shadow type="math_number" id="W^/yI|LkykG3z#92QmAl">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="X5za(Sz)JAeD$;QKZ(=w">
+<field name="VAR" id="+CP[0*{1J`c;3HTvP%W{">leftFrontPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="L0=9o6G14.]aM_$CD6W8">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="2)9~z+C}|=svVi,lLs|-">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD1">
+<block type="text" id="Djf_I.;EC=gxvZUQN7k!">
+<field name="TEXT">, </field>
+</block>
+</value>
+<value name="ADD2">
+<block type="misc_formatNumber_withWidth" id="4k{sOFgN9!jOIci^Mvg]">
+<value name="NUMBER">
+<shadow type="math_number" id="VIt@{xFJlGPwoc`Z!=sA">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="sWNK8QH|6:Q6BGkhdSs;">
+<field name="VAR" id="P:XwW3E6}H_!OjE.l{6x">rightFrontPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="M9(eL7psdL^KC~sy~$Xo">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="S^Mw:pfz$=g~s}Q1o}sZ">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="/G$3mnw[5a2Hs!_:/A0|">
+<value name="KEY">
+<shadow type="text" id="Kp;|q@mS,W^ZE([r0ulL">
+<field name="TEXT">Back  left/Right</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text" id="5gMGR{Jb=V#JD(`4V7zt">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="b$=pOHC.-Y#|K-L}^*FH">
+<mutation items="3"/>
+<value name="ADD0">
+<block type="misc_formatNumber_withWidth" id="()YBfHgdmKL8T)cYBtwv">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="Y+[,S?P@}aD3e;!E%BWm">
+<field name="VAR" id="%=G;ExcF`IeP)U5Tqt$A">leftBackPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="tkC@e-=7sPbqb[?|a!`T">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="0%Q_J`YPk6HfKI^;-G3z">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD1">
+<block type="text" id="P`6mli,ryz$,YyYYLO`s">
+<field name="TEXT">, </field>
+</block>
+</value>
+<value name="ADD2">
+<block type="misc_formatNumber_withWidth" id="pB.p!jOaOt-)uP/8a*sq">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="EGEy}Jnfz~e^|kz0t3]H">
+<field name="VAR" id="]a=q2O(hYa7{h#/A$!IC">rightBackPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="7+gVTBMpFZ!}:ji7#MB,">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="W5]+e7sJB3D+!_;{-dpp">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_update" id="Il/_Kv^vY42Foa}=N4Ix">
+<next>
+<block type="comment" id="bwiOyw^59}Vl*q^]I#JB">
+<field name="COMMENT">POV Mode uses left joystick to go forward &amp; strafe, and right joystick to rotate.</field>
+<next>
+<block type="comment" id="j%/]x0!:SV!7p5sYtU9W">
+<field name="COMMENT">Note: pushing stick forward gives negative value</field>
+<next>
+<block type="variables_set" id="LnP,Ej$Vi+$jeyKM?oYd">
+<field name="VAR" id="+2Qv8oDa_v90|LL;eD!k">axial</field>
+<value name="VALUE">
+<block type="math_single" id="Um;xRhA3RedA$Fae=~H+">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="tlZp-rTRifTTkeD[|Lu.">
+<field name="NUM">9</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="0T]lW*f)$scjn2(ruawC">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftStickY</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="so]V(sUAy-g(7`jz.5%H">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">lateral</field>
+<value name="VALUE">
+<block type="gamepad_getProperty_Number" id="9N@vk~2iS+{Gtr2BWtDt">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftStickX</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<next>
+<block type="variables_set" id=";kE)fjEDAqK-w53kspGB">
+<field name="VAR" id="k?zh^k_Orxi[sNPs.)Vz">yaw</field>
+<value name="VALUE">
+<block type="gamepad_getProperty_Number" id="Wt%;YZ-CbXeNsO1Yk5Vl">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">RightStickX</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<next>
+<block type="comment" id="uUl:=zV8R`pnCZMreG9l">
+<field name="COMMENT">Combine the joystick requests for each axis-motion to determine each wheel's power.</field>
+<next>
+<block type="comment" id="z~QrbknnquW=!O#}.zy:">
+<field name="COMMENT">Set up a variable for each drive wheel to save the power level for telemetry.</field>
+<next>
+<block type="variables_set" id="YhAethecMuvgOFq-E0%Q">
+<field name="VAR" id="+CP[0*{1J`c;3HTvP%W{">leftFrontPower</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="?#Ij55*Do#8._o#usT.-">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number" id="j1j-.4,-5fz4T89:Ael|">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="kMPV_nU;PJ#Q9q.dh1P~">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number" id="cj(7eIz(PQH7T6i|m;dZ">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_single" id=",u^LTY;gzN`+(#3L|WXN">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="^sZg4d2/wDn#{Px1:p-9">
+<field name="NUM">9</field>
+</shadow>
+<block type="variables_get" id="EmwnUCyxV2Y/3^zqRDMT">
+<field name="VAR" id="+2Qv8oDa_v90|LL;eD!k">axial</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="nKO;cC}bf2U`3(Uy5%Ce">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="==Ru;Xt,5ZQb/PFOTn!c">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">lateral</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="fxA,U5ppK7@S=tGtjo]f">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="C4mTce(NoZuaURuB$^zD">
+<field name="VAR" id="k?zh^k_Orxi[sNPs.)Vz">yaw</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="reX~^rI!cx6,xsa,@Lcw">
+<field name="VAR" id="P:XwW3E6}H_!OjE.l{6x">rightFrontPower</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="kS|GRN,|QK|DC0r_$1G*">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number" id="Djh7cWuLS#,Tvvp//)*;">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id=",SSkMM!4YNG)n;q}m_0B">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number" id="){i)k?Tb7[g{yL(Mrd*=">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="H|SkDZ$ztZ5ydzWjG@?(">
+<field name="VAR" id="+2Qv8oDa_v90|LL;eD!k">axial</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id=":{jAQR+q+5T;kriS*(@7">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">lateral</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="(:(]DNu.5v[{7_/41JWa">
+<field name="VAR" id="k?zh^k_Orxi[sNPs.)Vz">yaw</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="A~#l#yaJDc?d]|vDyWM3">
+<field name="VAR" id="%=G;ExcF`IeP)U5Tqt$A">leftBackPower</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="s.6=#Q-xnL!.gWsx`C]T">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="I2QJ}bGwcjq*9|?[g~#:">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number" id="n*P?L}{K1xQo.V%O{vKt">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id=",yrVmhb#,Bl7w|*2K|xX">
+<field name="VAR" id="+2Qv8oDa_v90|LL;eD!k">axial</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="t64Mos.JtR|xk_pNdl7O">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="#!AA}QmJO]/rnxw(UPRg">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">lateral</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="FhwHgq7LRG`hf#+s0e@*">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id=")B%E(3kjHcSB{syZV=HJ">
+<field name="VAR" id="k?zh^k_Orxi[sNPs.)Vz">yaw</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="d,x6GsMrY@QI[b|OHpj;">
+<field name="VAR" id="]a=q2O(hYa7{h#/A$!IC">rightBackPower</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="_D9AcluQ(f@Jt3bE2:Q:">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number" id="kL1N~sydD9lr{xY[=6lj">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="xdQ$k$ez;EiM8Js*rzI{">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number" id="`zAD(m^b/fqm@:_;[g)e">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_single" id="YL{{:UR#i-7$|[+TmfK^">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="nxCBn6}A1O%u[O}#{3]q">
+<field name="NUM">9</field>
+</shadow>
+<block type="variables_get" id="H2IS6(#`9M7@%vy1_FU~">
+<field name="VAR" id="+2Qv8oDa_v90|LL;eD!k">axial</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="Y0qvpGmtK(q@CN6ud5f=">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">lateral</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="N:4yEbu?LKQA*AzV{2OP">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="ViV7MGEPpo.1Ux`GyXF)">
+<field name="VAR" id="k?zh^k_Orxi[sNPs.)Vz">yaw</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="comment" id="KScZS@fCmu+w:By,3i$D">
+<field name="COMMENT">Normalize the values so no wheel power exceeds 100%</field>
+<next>
+<block type="comment" id="UIAUZnI$YneS6H46A]Sh">
+<field name="COMMENT">This ensures that the robot maintains the desired motion.</field>
+<next>
+<block type="variables_set" id="A9*sUIOSM{=TNY0,biKv">
+<field name="VAR" id="IxRiC(G0*rhsrF1IbZ:m">max</field>
+<value name="VALUE">
+<block type="math_on_list" id="n/^+daiBM|MZ](FaPnnH">
+<mutation op="MAX"/>
+<field name="OP">MAX</field>
+<value name="LIST">
+<block type="lists_create_with" id=",F6BBZuJSLhJ:qFICOr^">
+<mutation items="4"/>
+<value name="ADD0">
+<block type="math_single" id="rd,9|7doOP%7=xN+V^pg">
+<field name="OP">ABS</field>
+<value name="NUM">
+<shadow type="math_number" id=";!iWC[1`G%mRBz*v*1E1">
+<field name="NUM">9</field>
+</shadow>
+<block type="variables_get" id="!;dK+ieK7K?pgogVp-Jb">
+<field name="VAR" id="+CP[0*{1J`c;3HTvP%W{">leftFrontPower</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ADD1">
+<block type="math_single" id="A.!XaWopK7:SU?Z|nx]`">
+<field name="OP">ABS</field>
+<value name="NUM">
+<shadow type="math_number" id="Wne7G$89XGhzG_~}US]W">
+<field name="NUM">9</field>
+</shadow>
+<block type="variables_get" id="v0(AA?UoCpb#bP}IpF.5">
+<field name="VAR" id="P:XwW3E6}H_!OjE.l{6x">rightFrontPower</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ADD2">
+<block type="math_single" id="/2V2/3Y!cM7l^QohaXfP">
+<field name="OP">ABS</field>
+<value name="NUM">
+<shadow type="math_number" id="F)8=e[lR(m`.u/4AV?jR">
+<field name="NUM">9</field>
+</shadow>
+<block type="variables_get" id="JpI+qkn#HwT8/URT7$LV">
+<field name="VAR" id="%=G;ExcF`IeP)U5Tqt$A">leftBackPower</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ADD3">
+<block type="math_single" id="Mdh^C9jDpAiNTd[-[K~F">
+<field name="OP">ABS</field>
+<value name="NUM">
+<shadow type="math_number">
+<field name="NUM">9</field>
+</shadow>
+<block type="variables_get" id="eqKL[ni#4X74#8$n445(">
+<field name="VAR" id="]a=q2O(hYa7{h#/A$!IC">rightBackPower</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="controls_if" id="bgUDxcF,Qq|sn{{jP]oU">
+<value name="IF0">
+<block type="logic_compare" id="/PnUZf$1GP].99~f0OZO">
+<field name="OP">GT</field>
+<value name="A">
+<block type="variables_get" id="s|1jNp#01Q`f-RfKO^CU">
+<field name="VAR" id="IxRiC(G0*rhsrF1IbZ:m">max</field>
+</block>
+</value>
+<value name="B">
+<block type="math_number" id="Q+6D|UWAC+O`iG3,`DTG">
+<field name="NUM">1</field>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="b%}j[O1+?P}^7zY4^u(%">
+<field name="VAR" id="+CP[0*{1J`c;3HTvP%W{">leftFrontPower</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="v?z%;Rn9_}J:!|RxW~iG">
+<field name="OP">DIVIDE</field>
+<value name="A">
+<shadow type="math_number" id="K~LNdieXlJ~4+35t6z7O">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="O_XPhZ9jufVb-s8[6;S]">
+<field name="VAR" id="+CP[0*{1J`c;3HTvP%W{">leftFrontPower</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="I?Nf]iMvfjE2$i`#BY2i">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="DV)guROrfOTJ^J})!uD,">
+<field name="VAR" id="IxRiC(G0*rhsrF1IbZ:m">max</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="RNwSt^J2*`MRO+}2-=^j">
+<field name="VAR" id="P:XwW3E6}H_!OjE.l{6x">rightFrontPower</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="MP)K$qv!G)4H.PR0[8=F">
+<field name="OP">DIVIDE</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="$h(ja?]VC7;W%E1aWYSb">
+<field name="VAR" id="P:XwW3E6}H_!OjE.l{6x">rightFrontPower</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="1~UzlUXx{^8=T~.O}6A{">
+<field name="VAR" id="IxRiC(G0*rhsrF1IbZ:m">max</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="Nf/K*BaP}*P,yy%X?ezU">
+<field name="VAR" id="%=G;ExcF`IeP)U5Tqt$A">leftBackPower</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="zj+~rya@pP}JyT+Y7gG#">
+<field name="OP">DIVIDE</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="oAx{U/W%9Ta~MDbwZei:">
+<field name="VAR" id="%=G;ExcF`IeP)U5Tqt$A">leftBackPower</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="7vj$S~0I_R3JqdA7fKqA">
+<field name="VAR" id="IxRiC(G0*rhsrF1IbZ:m">max</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="H|VS.7jz8L`Q?HCUugx1">
+<field name="VAR" id="]a=q2O(hYa7{h#/A$!IC">rightBackPower</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="4oB2Ul}gA/m:cT}ca1LE">
+<field name="OP">DIVIDE</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="jf;1she/c_9R_97td}5B">
+<field name="VAR" id="]a=q2O(hYa7{h#/A$!IC">rightBackPower</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="7{_t$P(#v1c$L{XtQ)b-">
+<field name="VAR" id="IxRiC(G0*rhsrF1IbZ:m">max</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_callnoreturn" id="obr^-5%]`%%d{Q-r73^d" disabled="true" x="723" y="714">
+<mutation name="testMotorDirections"/>
+<comment pinned="false" h="68" w="509">Enable this block to test your motor directions.
+Once the correct motors move in the correct direction re-disable this block.</comment>
+<data>{"commentPositionLeft":263,"commentPositionTop":-13}</data>
+</block>
+<block type="procedures_defnoreturn" id="2j0Q2RX|Bj?3^@tRx*vN" x="1027" y="775">
+<field name="NAME">SetMotorSettings</field>
+<comment pinned="true" h="113.812744140625" w="309.8731689453125">Sets all the motor settings at once
+20250219 motor setup. Not sure what mecanum settings should be. Arm motor pulled from original</comment>
+<data>{"commentPositionLeft":-133,"commentPositionTop":-136}</data>
+<statement name="STACK">
+<block type="comment" id="I;!v(^U|c:*BHqbX[:cL">
+<field name="COMMENT">Setting zeroPowerBehavior to BRAKE enables a "brake mode".</field>
+<next>
+<block type="dcMotor_setProperty_ZeroPowerBehavior" id="S;mZIB$s^Oy[H084T+5b">
+<field name="IDENTIFIER">armMotorAsDcMotor</field>
+<field name="PROP">ZeroPowerBehavior</field>
+<data>{"IDENTIFIER":"armMotor"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_zeroPowerBehavior" id="FBRw(#Cq:sm/xk)KDdU!">
+<field name="ZERO_POWER_BEHAVIOR">BRAKE</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setCurrentAlert" id="x`Oi/,5Mh]CO!f?ATWg5">
+<field name="IDENTIFIER">armMotorAsDcMotor</field>
+<data>{"IDENTIFIER":"armMotor"}</data>
+<value name="CURRENT">
+<shadow type="math_number" id="nM`)rS^E|xKM1utvJ{Hc">
+<field name="NUM">5</field>
+</shadow>
+</value>
+<value name="CURRENT_UNIT">
+<shadow type="navigation_typedEnum_currentUnit" id="ef~|U$6OgA}zlw?Y}rCm">
+<field name="CURRENT_UNIT">AMPS</field>
+</shadow>
+</value>
+<next>
+<block type="comment" id="Ru_P`VR6mUpmZ5j#Xmwz">
+<field name="COMMENT">Set the arm motor to runToPosition mode</field>
+<next>
+<block type="dcMotor_setProperty_Number" id="S}-Grsr.z:kgK)c=wD%Q">
+<field name="IDENTIFIER">armMotorAsDcMotor</field>
+<field name="PROP">TargetPosition</field>
+<data>{"IDENTIFIER":"armMotor"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="Y*J_*QvIbc0_mh(*G9-?">
+<field name="NUM">0</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_RunMode" id="`J3v2l~4.qY}@vC.QBMp">
+<field name="IDENTIFIER">armMotorAsDcMotor</field>
+<field name="PROP">Mode</field>
+<data>{"IDENTIFIER":"armMotor"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_runMode" id="%Mr*Bn4W)UAa@UisZS$j">
+<field name="RUN_MODE">RUN_TO_POSITION</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_RunMode" id="^7V@sNBr2PR#6_r7|[f5">
+<field name="IDENTIFIER">armMotorAsDcMotor</field>
+<field name="PROP">Mode</field>
+<data>{"IDENTIFIER":"armMotor"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_runMode" id="m=,XFWruHP[Q^;8UxQ]M">
+<field name="RUN_MODE">STOP_AND_RESET_ENCODER</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_callnoreturn" id="~ZliP8O(},%yKyU#~PR2" x="1348" y="1104">
+<mutation name="SetDefaultPositions"/>
+<next>
+<block type="procedures_callnoreturn" id="}mun4lx={Ax2!]$0NT$=">
+<mutation name="SetMotorSettings"/>
+<next>
+<block type="comment" id="51$5N2/pTPOQ~,md+s2w">
+<field name="COMMENT">Make sure that the intake is off, and the wrist is folded in.</field>
+<next>
+<block type="crServo_setProperty_Number" id="n.4;91BvHpI.up@L^v?_">
+<field name="IDENTIFIER">intakeAsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"intake"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="Vz=(pqCr-=dp}=!/@q|Q">
+<field name="VAR" id="o0UtX1,Gc[**Gv:2Mfy_">INTAKE_OFF</field>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="v:[vBO,UA+.iM9PpWSs|">
+<field name="IDENTIFIER">wristAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"wrist"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="variables_get" id="m25nY,YKV**V/JoL++q#">
+<field name="VAR" id="`7goWvv~{dv)/-o^GLah">WRIST_FOLDED_IN</field>
+</block>
+</value>
+<next>
+<block type="linearOpMode_waitForStart" id="dOhF[VcP!4DkVTPGiW,K">
+<next>
+<block type="controls_if" id="}64|AC;,8g}.AizXuc=c">
+<value name="IF0">
+<block type="linearOpMode_opModeIsActive" id="g$N/_P@j39u!Js%(=YGW"/>
+</value>
+<statement name="DO0">
+<block type="controls_whileUntil" id="hpTa])jH8{TKL+C1DLPY">
+<field name="MODE">WHILE</field>
+<value name="BOOL">
+<block type="linearOpMode_opModeIsActive" id="`$zg#VOy.g7[cKoCeXZY"/>
+</value>
+<statement name="DO">
+<block type="comment" id="lNOZ{UN%m+f{mGMFX/z|">
+<field name="COMMENT">Set the drive and turn variables to follow the joysticks on the gamepad.</field>
+<next>
+<block type="dcMotor_setDualProperty_Number" id="H,;aCJWjB^-.}VCoLmd(">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">left_front_driveAsDcMotor</field>
+<field name="IDENTIFIER2">right_front_driveAsDcMotor</field>
+<comment pinned="false" h="127" w="579">Here we "mix" the input channels together to find the power to apply to each motor.
+The both motors need to be set to a mix of how much you're retesting the robot move
+forward, and how much you're requesting the robot turn. When you ask the robot to rotate
+the right and left motors need to move in opposite directions. So we will add rotate to
+forward for the left motor, and subtract rotate from forward for the right motor.</comment>
+<data>{"IDENTIFIER1":"left_front_drive","IDENTIFIER2":"right_front_drive","commentPositionLeft":-759,"commentPositionTop":-120}</data>
+<value name="VALUE1">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="math_arithmetic" id="y)(IAUL]k.t{Pn@8!]yF">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_single" id="ver_DJ,+;0:!aX.6_$Rr">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number">
+<field name="NUM">9</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="NX5]Z9biehj(eOp.OBJP">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftStickY</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id=",cqjwiM;T{us(:Vlhovv">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">RightStickX</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+</block>
+</value>
+<value name="VALUE2">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="math_arithmetic" id=";)EKegQEHx$8N5D0RejM">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_single" id="kDZ0Fq^Ilk7Wge[6GVN5">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number">
+<field name="NUM">9</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="!]=HBi!9?_}D!,OSt]zs">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftStickY</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="pVz.*Xw9SMGKvo]Iaee;">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">RightStickX</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="comment" id="6NU8K-{HvUBH8!nj}?^M">
+<field name="COMMENT">Set the Intake speed based on which button on the gamepad was pressed</field>
+<next>
+<block type="controls_if" id="+v8uE%CCn+P@vF7O}N,o">
+<mutation else="1"/>
+<comment pinned="false" h="286" w="545">Here we handle the three buttons that have direct control of the intake speed.
+These control the continuous rotation servo that pulls elements into the robot,
+If the user presses A, it sets the intake power to the final variable that
+holds the speed we want to collect at.
+If the user presses X, it sets the servo to Off.
+And if the user presses B it reveres the servo to spit out the element.
+
+            TECH TIP: If else loops:
+We're using an else if loop on "gamepad1.x" and "gamepad1.b" just in case
+multiple buttons are pressed at the same time. If the driver presses both "a" and "x"
+at the same time. "a" will win over and the intake will turn on. If we just had
+three if statements, then it will set the intake servo's power to multiple speeds in
+one cycle. Which can cause strange behavior.</comment>
+<data>{"commentPositionLeft":-750,"commentPositionTop":-112}</data>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="ui-kNnjt~|4WP|[dvoR]">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">A</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="crServo_setProperty_Number" id="y1h[1=/HG!mBM5n%6ej{">
+<field name="IDENTIFIER">intakeAsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"intake"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="Y@rVffo-co-93ij/n.O+">
+<field name="VAR" id="64pbAf)dU|RJ-(`!~Kgz">INTAKE_COLLECT</field>
+</block>
+</value>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="controls_if" id="qH~Hj*8XRgSQ?+LuB_G=">
+<mutation else="1"/>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="?uxcRi[zA0Gc_~9E#xh?">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">X</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="crServo_setProperty_Number" id="=(=a1{)H;;9A={H`2=Tb">
+<field name="IDENTIFIER">intakeAsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"intake"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="-JDV46nHtKt%mFfg%=4o">
+<field name="VAR" id="o0UtX1,Gc[**Gv:2Mfy_">INTAKE_OFF</field>
+</block>
+</value>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="controls_if" id="I6y+qKyMs5IDNe,Sl*B]">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="NilR8BV3PhbIKLDmLa5V">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">B</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="crServo_setProperty_Number" id="FVII08i]9%Lb/U*srA?s">
+<field name="IDENTIFIER">intakeAsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"intake"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="f@D*#Zjw%8=^gT)Mqt!o">
+<field name="VAR" id="yxc+qyP]*=X7N[C$L+w4">INTAKE_DEPOSIT</field>
+</block>
+</value>
+</block>
+</statement>
+</block>
+</statement>
+</block>
+</statement>
+<next>
+<block type="comment" id="/]]JK45z]DHU0TnrM]]w">
+<field name="COMMENT">Create Arm Fudge Factor, which lets us adjust the position of our deposit slightly with the triggers</field>
+<next>
+<block type="variables_set" id="nFY);LA1LmW?WhZ~Tk~:">
+<field name="VAR" id="s;BPq/w(Pr@i%1s;dCO/">armPositionFudgeFactor</field>
+<comment pinned="false" h="168" w="626">Here we create a "fudge factor" for the arm position.
+This allows you to adjust (or "fudge") the arm position slightly with the gamepad triggers.
+We want the left trigger to move the arm up, and right trigger to move the arm down.
+So we add the right trigger's variable to the inverse of the left trigger. If you pull
+both triggers an equal amount, they cancel and leave the arm at zero. But if one is larger
+than the other, it "wins out". This variable is then multiplied by our FUDGE_FACTOR.
+The FUDGE_FACTOR is the number of degrees that we can adjust the arm by with this function.</comment>
+<data>{"commentPositionLeft":-802,"commentPositionTop":-64}</data>
+<value name="VALUE">
+<block type="math_arithmetic" id="F$6Zg4_]b,a@%X5Hw=1L">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="TkE:aszmq$jA)t8Mr)E^">
+<field name="VAR" id="=X1gu3d?G1bW7T|SjRvM">FUDGE_FACTOR</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="y3wp$L!cz1+5!E}!E5!y">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="W9u]#?JqSJ)q.MCpx2ej">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">RightTrigger</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_single" id=")PNZU{3Q`v=.MLg2gzw|">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number">
+<field name="NUM">9</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="s^T3Q;%F+sUggJr|}+ow">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftTrigger</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="comment" id="/LQ=%z=/IisW1z@SE?u_">
+<field name="COMMENT">Set the arm position, wrist position, and intake state based on buttons pressed by the driver</field>
+<next>
+<block type="controls_if" id="BZC@JmgD@TDY(tQ3#n}u">
+<mutation else="1"/>
+<comment pinned="false" h="148" w="578">Here we implement a set of if else loops to set our arm to different scoring positions.
+We check to see if a specific button is pressed, and then move the arm (and sometimes
+intake and wrist) to match. For example, if we click the right bumper we want the robot
+to start collecting. So it moves the armPosition to the ARM_COLLECT position,
+it folds out the wrist to make sure it is in the correct orientation to intake, and it
+turns the intake on to the COLLECT mode.</comment>
+<data>{"commentPositionLeft":-778,"commentPositionTop":35}</data>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="k4%cu:dGWe,{BMS({P:U">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">RightBumper</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="comment" id="+=ye.d/lxvNs1qdqBejJ">
+<field name="COMMENT">This is the intaking/collecting arm position</field>
+<next>
+<block type="variables_set" id="}i,`PDe$sXGHnaksgI1u">
+<field name="VAR" id="1ND|7^cFYBU@T{#7KSPy">armPosition</field>
+<value name="VALUE">
+<block type="variables_get" id="/v7P]n/S}S%=Hwy%%+5I">
+<field name="VAR" id="`c@kTd3-OtZ)ib[*;IU9">ARM_COLLECT</field>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="r/663,Rp*:1+7(`j?N|U">
+<field name="IDENTIFIER">wristAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"wrist"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="variables_get" id="Eqfy_8u3(rSRuQOwm=Jl">
+<field name="VAR" id="JH)|.L^E7`9z`iwY/I*u">WRIST_FOLDED_OUT</field>
+</block>
+</value>
+<next>
+<block type="crServo_setProperty_Number" id="5U1k8U!P+!*Z~t+^UL+l">
+<field name="IDENTIFIER">intakeAsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"intake"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="crpK|$|Xl,3QueP~D@S|">
+<field name="VAR" id="64pbAf)dU|RJ-(`!~Kgz">INTAKE_COLLECT</field>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="controls_if" id="o.QPj%1?}CNjcs+]ebrK">
+<mutation else="1"/>
+<comment pinned="false" h="81" w="480">Note here that we don't set the wrist position or the intake power when we
+select this "mode", this means that the intake and wrist will continue what
+they were doing before we clicked left bumper.</comment>
+<data>{"commentPositionLeft":-722,"commentPositionTop":50}</data>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="S2MRXCk/vuF,3QHaRcq/">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftBumper</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="comment" id="K_}nLjbK{_3:lgL_AV+3">
+<field name="COMMENT">This is about 20° up from the collecting position to clear the barrier</field>
+<next>
+<block type="variables_set" id="/AYLK2#j@m#z~/Gz;d84">
+<field name="VAR" id="1ND|7^cFYBU@T{#7KSPy">armPosition</field>
+<value name="VALUE">
+<block type="variables_get" id="QAvKn-1kLRux5avw3v=s">
+<field name="VAR" id="c-v*btLYSQe;e+ujF5tF">ARM_CLEAR_BARRIER</field>
+</block>
+</value>
+</block>
+</next>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="controls_if" id="qj=WkoeqJRnV}m^%QGyF">
+<mutation else="1"/>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="L:im#UHeI_xbQ#.(qj--">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">Y</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="comment" id="2ctfG;IZ$xtH~?LX1N,#">
+<field name="COMMENT">This is the correct height to score the sample in the LOW BASKET</field>
+<next>
+<block type="variables_set" id="8qr(%So5?aY?XY?*L8/G">
+<field name="VAR" id="1ND|7^cFYBU@T{#7KSPy">armPosition</field>
+<value name="VALUE">
+<block type="variables_get" id="?=*S`tkm+Iz~rfKZWr,A">
+<field name="VAR" id="6%=fN50f)y7j1+H/0t[Z">ARM_SCORE_SAMPLE_IN_LOW</field>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="vU2/W6$!;L1;/vKIK!;W">
+<field name="IDENTIFIER">wristAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"wrist"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="variables_get" id="sT1s=S2~hVTPM7o^|8ul">
+<field name="VAR" id="JH)|.L^E7`9z`iwY/I*u">WRIST_FOLDED_OUT</field>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="controls_if" id="`.L|GAhd|U0QPxL~6bEo">
+<mutation else="1"/>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="-j)k+#yF}}!lj,q[4@2G">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">DpadLeft</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="comment" id="Vj*Ii0;e%z):e}]SRY#.">
+<field name="COMMENT">This turns off the intake, folds in the wrist, and moves the arm back to folded inside the robot</field>
+<next>
+<block type="variables_set" id="B}#*jD%.6vXB#``j1igd">
+<field name="VAR" id="1ND|7^cFYBU@T{#7KSPy">armPosition</field>
+<value name="VALUE">
+<block type="variables_get" id="keek@rhJ`1u0rW(L#;Xt">
+<field name="VAR" id="=qeXk%@zloDrPGATBm(Z">ARM_COLLAPSED_INTO_ROBOT</field>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="V/n-^}WqR1Lvmj9jTQ$D">
+<field name="IDENTIFIER">wristAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"wrist"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="variables_get" id="31h2M.dnJe~u4a$y]1:c">
+<field name="VAR" id="`7goWvv~{dv)/-o^GLah">WRIST_FOLDED_IN</field>
+</block>
+</value>
+<next>
+<block type="crServo_setProperty_Number" id="1C2-I.}yA_p3v`tDf?Tk">
+<field name="IDENTIFIER">intakeAsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"intake"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="uXnV+,k,(S}c3HMVCv37">
+<field name="VAR" id="o0UtX1,Gc[**Gv:2Mfy_">INTAKE_OFF</field>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="controls_if" id="gFX.EPSU2#cM=Fekegiz">
+<mutation else="1"/>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="|j;}=+(P6_2CJ{R{Lbu2">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">DpadRight</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="comment" id="xKHUx3iyge-dVq4P+$M@">
+<field name="COMMENT">This is the correct height to score SPECIMEN on the HIGH CHAMBER</field>
+<next>
+<block type="variables_set" id="_WrT%/7%,S^L720*8Fp*">
+<field name="VAR" id="1ND|7^cFYBU@T{#7KSPy">armPosition</field>
+<value name="VALUE">
+<block type="variables_get" id="gFCA-L]2ye*3F#yf4#v%">
+<field name="VAR" id="JJ,sP!P6yKxQ3Mq6j`[3">ARM_SCORE_SPECIMEN</field>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="(r%R`;}z@(c#{NZK%co5">
+<field name="IDENTIFIER">wristAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"wrist"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="variables_get" id="b.+w?@JC/^M$T:{[zdt]">
+<field name="VAR" id="`7goWvv~{dv)/-o^GLah">WRIST_FOLDED_IN</field>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="controls_if" id="Tm+5;owd*rL+pO$jX2mQ">
+<mutation else="1"/>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="a~H{RE-5N3p8QXTbwIlt">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">DpadUp</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="comment" id="j}.Q%^J($y#.Am]d;nu(">
+<field name="COMMENT">This sets the arm to vertical to hook onto the LOW RUNG for hanging</field>
+<next>
+<block type="variables_set" id="n.vsLO)bgj1PmBD,3iVW">
+<field name="VAR" id="1ND|7^cFYBU@T{#7KSPy">armPosition</field>
+<value name="VALUE">
+<block type="variables_get" id="IQKDM0Fj0S]tD7O-aSo+">
+<field name="VAR" id=":m#2DoXo%l!1#eLD@+@w">ARM_ATTACH_HANGING_HOOK</field>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="Fe52lg!m5jzq}3BdE-?j">
+<field name="IDENTIFIER">wristAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"wrist"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="variables_get" id="6Ew.R6QNx{O-#@H)mD(z">
+<field name="VAR" id="`7goWvv~{dv)/-o^GLah">WRIST_FOLDED_IN</field>
+</block>
+</value>
+<next>
+<block type="crServo_setProperty_Number" id="7,[z^}Js%qNe4$6ch{og">
+<field name="IDENTIFIER">intakeAsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"intake"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="NH]1dAZRv+WG%4E2kPNj">
+<field name="VAR" id="o0UtX1,Gc[**Gv:2Mfy_">INTAKE_OFF</field>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="controls_if" id="uVyOUIf_~oRjZs$_aD;k">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="L/H|g~!2;gpHu/RJ+O+b">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">DpadDown</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="comment" id="kEK$$CzF0XR{+}k|ne~V">
+<field name="COMMENT">this moves the arm down to lift the robot up once it has been hooked</field>
+<next>
+<block type="variables_set" id="[4eQMP[}#je`}go].yAl">
+<field name="VAR" id="1ND|7^cFYBU@T{#7KSPy">armPosition</field>
+<value name="VALUE">
+<block type="variables_get" id="cfFAY`u@4,bIum8aClet">
+<field name="VAR" id="2Ei$yoqjIEVbf8,v90hs">ARM_WINCH_ROBOT</field>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id=",)I2SHWh;eNk,Yz?UTq+">
+<field name="IDENTIFIER">wristAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"wrist"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="variables_get" id="PcbZx^%wqmE|Zts.-!kB">
+<field name="VAR" id="`7goWvv~{dv)/-o^GLah">WRIST_FOLDED_IN</field>
+</block>
+</value>
+<next>
+<block type="crServo_setProperty_Number" id="OW)Sy}!RFiAwMX$HA`9X">
+<field name="IDENTIFIER">intakeAsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"intake"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="s5X7ze;+3#K|#SofOJ79">
+<field name="VAR" id="o0UtX1,Gc[**Gv:2Mfy_">INTAKE_OFF</field>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</statement>
+</block>
+</statement>
+</block>
+</statement>
+</block>
+</statement>
+</block>
+</statement>
+</block>
+</statement>
+<next>
+<block type="comment" id="kf,1V~pSF=ki%Ad]26LP">
+<field name="COMMENT">Set the target postiion of the arm based on the last variable selected by the driver</field>
+<next>
+<block type="dcMotor_setProperty_Number" id="6%Ff1{cT-k^MYR7`Ka8w">
+<field name="IDENTIFIER">armMotorAsDcMotor</field>
+<field name="PROP">TargetPosition</field>
+<data>{"IDENTIFIER":"armMotor"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="math_round" id=")@Y@KuTbC9%%:AHnoe7g">
+<field name="OP">ROUND</field>
+<value name="NUM">
+<shadow type="math_number">
+<field name="NUM">3.1</field>
+</shadow>
+<block type="math_arithmetic" id="$TBRgz7li+n9VzVp{KtS">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="yJ(Eq}[khEY+E(!vb10,">
+<field name="VAR" id="1ND|7^cFYBU@T{#7KSPy">armPosition</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="C5tft?[F!6s/ty/E!];:">
+<field name="VAR" id="s;BPq/w(Pr@i%1s;dCO/">armPositionFudgeFactor</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="dcMotor_setProperty_RunMode" id="yMly2HOr%o*/3-XDxS{y">
+<field name="IDENTIFIER">armMotorAsDcMotor</field>
+<field name="PROP">Mode</field>
+<data>{"IDENTIFIER":"armMotor"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_runMode" id="l7=+60A$zCf:5,-ZFvqa">
+<field name="RUN_MODE">RUN_TO_POSITION</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Number" id="RA~UyfTVQC?%ND)LAZHp">
+<field name="IDENTIFIER">armMotorAsDcMotor</field>
+<field name="PROP">Velocity</field>
+<comment pinned="true" h="60" w="550">Here we set the target velocity (speed) the motor runs at. This is in ticks-per-second.
+This is a little under the maximum of 2800.</comment>
+<data>{"IDENTIFIER":"armMotor","commentPositionLeft":-672,"commentPositionTop":-34}</data>
+<value name="VALUE">
+<shadow type="math_number" id="1c2Mg^#P.]OP)Q)#Ow%/">
+<field name="NUM">2100</field>
+</shadow>
+</value>
+<next>
+<block type="comment" id="MptHdL%4WLB|6`1qUBiZ">
+<field name="COMMENT">Check to see if the arm motor is over the current limit and report via telemetry.</field>
+<next>
+<block type="controls_if" id="_{mP|/MIUmIwW6L)+Jvb">
+<value name="IF0">
+<block type="dcMotor_isOverCurrent" id="?Jg)KCoD3o;(|]pgIE*#">
+<field name="IDENTIFIER">armMotorAsDcMotor</field>
+<data>{"IDENTIFIER":"armMotor"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="telemetry_addLine" id="fOD;ozC)3g6.[QEey{RW">
+<value name="TEXT">
+<shadow type="text" id="fx,T*?Xt@OmhZ/C1*Z@#">
+<field name="TEXT">MOTOR IS OVER CURRENT</field>
+</shadow>
+</value>
+</block>
+</statement>
+<next>
+<block type="telemetry_addNumericData_Number" id="S(vkNa@^9U7h}|AM7R=b">
+<value name="KEY">
+<shadow type="text" id=":%fKXr,Fbu73%3@rF@0h">
+<field name="TEXT">Arm Target Position:</field>
+</shadow>
+</value>
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">123</field>
+</shadow>
+<block type="variables_get" id="Ry+s#%;`R+qLFb+-n287">
+<field name="VAR" id="1ND|7^cFYBU@T{#7KSPy">armPosition</field>
+</block>
+</value>
+<next>
+<block type="telemetry_addNumericData_Number" id="%j$t5=115gNxnrQ2_J:|">
+<value name="KEY">
+<shadow type="text" id="tH2;I5=K!4Ir4]lc#R=v">
+<field name="TEXT">Arm Current Position:</field>
+</shadow>
+</value>
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">123</field>
+</shadow>
+<block type="dcMotor_getProperty_Number" id="YaJ8ECLqzvkln#HsegVP">
+<field name="IDENTIFIER">armMotorAsDcMotor</field>
+<field name="PROP">CurrentPosition</field>
+<data>{"IDENTIFIER":"armMotor"}</data>
+</block>
+</value>
+<next>
+<block type="telemetry_update" id="pE2Wlrs|X5|a[^M8$]q_"/>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+<block type="procedures_defnoreturn" id="GO@@mLmns%q,a%Ka6,rV" x="25" y="2787">
+<field name="NAME">testMotorDirections</field>
+<comment pinned="false" h="210" w="509">This function is used to test your motor directions.
+
+Each button should make the corresponding motor run FORWARD.
+
+  1) First get all the motors to take to correct positions on the robot
+     by adjusting your Robot Configuration if necessary.
+
+  2) Then make sure they run in the correct direction by modifying the
+     the setDirection() calls above.</comment>
+<data>{"commentPositionLeft":-46,"commentPositionTop":-236}</data>
+<statement name="STACK">
+<block type="variables_set" id="GB`NLcBc$TP@Lnu9/b0b">
+<field name="VAR" id="+CP[0*{1J`c;3HTvP%W{">leftFrontPower</field>
+<value name="VALUE">
+<block type="logic_ternary" id="aD!|jew-lPHFPj-NY#x_">
+<value name="IF">
+<block type="gamepad_getProperty_Boolean" id="M[YsLW7hCP`[/h(OzA!a">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">X</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<value name="THEN">
+<block type="math_number" id=":)Cnqp35Y;(}(2((1^}u">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ELSE">
+<block type="math_number" id="JGa4sT+~=+UW]+L[g%y~">
+<field name="NUM">0</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="x7#w8Z|[vUY1Vs`Mu/6u">
+<field name="VAR" id="%=G;ExcF`IeP)U5Tqt$A">leftBackPower</field>
+<value name="VALUE">
+<block type="logic_ternary" id="s1X}S[3Ql-7yg!tDQ`II">
+<value name="IF">
+<block type="gamepad_getProperty_Boolean" id="2iPm.!HGu+tcxsHtIAS^">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">A</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<value name="THEN">
+<block type="math_number" id="R5GaZ#3aw}4GxJc%^/;o">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ELSE">
+<block type="math_number" id="sRFy||@r1K+/x74NVwNa">
+<field name="NUM">0</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="]~j)-ZQ;t5.jK%krDe%w">
+<field name="VAR" id="P:XwW3E6}H_!OjE.l{6x">rightFrontPower</field>
+<value name="VALUE">
+<block type="logic_ternary" id="V`z_4Jut]K/[!9*#r_2-">
+<value name="IF">
+<block type="gamepad_getProperty_Boolean" id="xss+P1bCU4_!UjQ$c$H*">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">Y</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<value name="THEN">
+<block type="math_number" id="GbOHUkp|S$ZtbLo!H$Gd">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ELSE">
+<block type="math_number" id="C-CjYWVvX~IsHv!0@m[~">
+<field name="NUM">0</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="0*uoS9?|8I7EqZ/%]1b;">
+<field name="VAR" id="]a=q2O(hYa7{h#/A$!IC">rightBackPower</field>
+<value name="VALUE">
+<block type="logic_ternary" id="0A`?+EcSCYtU1N4j}79.">
+<value name="IF">
+<block type="gamepad_getProperty_Boolean" id="l_+.BoPG-Y|ct=QX2;,F">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">B</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<value name="THEN">
+<block type="math_number" id="vq?{,j?P-)]P$])a+|cb">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ELSE">
+<block type="math_number" id="a|E7f[GXc`oD0Pw^ViW3">
+<field name="NUM">0</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</xml><?xml version='1.0' encoding='UTF-8' standalone='yes' ?><Extra><OpModeMeta flavor="TELEOP" group="" /><Enabled value="false" /></Extra>
